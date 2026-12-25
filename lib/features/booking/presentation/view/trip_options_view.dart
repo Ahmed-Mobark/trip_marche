@@ -83,6 +83,29 @@ class _TripOptionsViewState extends State<TripOptionsView> {
       _activeDeparture != null &&
       (_activeDeparture!.pricingMethod == 'unified' ||
           _activeDeparture!.pricingMethod == 'hotel');
+  List<String> get _availableOccupancyCategories {
+    final departure = _activeDeparture;
+    if (departure == null) return const [];
+    const adultCategories = [
+      'single',
+      'double',
+      'triple',
+      'quadruple',
+      'quintuple',
+    ];
+    final available = departure.hotelPrices
+        .where(
+          (price) =>
+              price.scope == departure.pricingMethod &&
+              (departure.pricingMethod == 'unified' ||
+                  price.accommodationId == _selectedAccommodationId) &&
+              adultCategories.contains(price.category),
+        )
+        .map((price) => price.category)
+        .toSet();
+    return adultCategories.where(available.contains).toList(growable: false);
+  }
+
   bool get _usingOptionPricing =>
       widget.trip.hasCustomPricing && !_hasDepartureMatrix;
   List<TripOptionalExtra> get _activeExtras => widget.trip.optionalExtras
@@ -104,6 +127,7 @@ class _TripOptionsViewState extends State<TripOptionsView> {
     if (widget.trip.accommodations.length == 1) {
       _selectedAccommodationId = widget.trip.accommodations.single.id;
     }
+    if (_hasDepartureMatrix) _resetOccupancies();
     _roomTypes = List<TripRoomType>.of(widget.trip.roomTypes)
       ..sort((a, b) => a.capacity.compareTo(b.capacity));
     _roomPersonCounts = {
@@ -609,13 +633,7 @@ class _TripOptionsViewState extends State<TripOptionsView> {
                       ],
                       if (_hasDepartureMatrix) ...[
                         _SectionTitle(_localized('أسعار الغرف', 'Room prices')),
-                        for (final category in const [
-                          'single',
-                          'double',
-                          'triple',
-                          'quadruple',
-                          'quintuple',
-                        ])
+                        for (final category in _availableOccupancyCategories)
                           Padding(
                             padding: EdgeInsets.only(bottom: 10.h),
                             child: _buildOccupancyCard(context, category),
@@ -840,7 +858,10 @@ class _TripOptionsViewState extends State<TripOptionsView> {
     for (final key in _occupancyQuantities.keys.toList()) {
       _occupancyQuantities[key] = 0;
     }
-    if (_adults > 0) _occupancyQuantities['single'] = _adults;
+    final available = _availableOccupancyCategories;
+    if (_adults > 0 && available.isNotEmpty) {
+      _occupancyQuantities[available.first] = _adults;
+    }
   }
 
   List<BookingOccupancySelection> _selectedOccupancies() => _occupancyQuantities
