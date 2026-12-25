@@ -444,6 +444,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wishlistFiltersSeasonNewYear => 'Nouvel An';
 
   @override
+  String get wishlistFiltersSeasonEid => 'Aïd';
+
+  @override
   String get wishlistFiltersTripFeatures => 'Caractéristiques';
 
   @override
@@ -823,6 +826,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookingChooseDateTitle => 'Choose the date that suits you';
+
+  @override
+  String get bookingChooseHotel => 'Choose a hotel';
+
+  @override
+  String get bookingHotelSelectionRequired => 'Select a hotel to continue';
 
   @override
   String get bookingSeeAllDates => 'See All Dates';
